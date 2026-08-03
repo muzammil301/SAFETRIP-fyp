@@ -1,0 +1,5 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda",
+    "cmake.sourceDirectory": "E:/BS Computer Science/8th Semester/Final Year Project II ( CS499. )/safetrip/STUFS/frontend/safetrip_app/windows"
+}

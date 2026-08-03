@@ -1,0 +1,8 @@
+{
+  "United States": ["New York", "San Francisco", "Chicago", "Los Angeles"],
+  "United Kingdom": ["London", "Manchester", "Birmingham"],
+  "Japan": ["Tokyo", "Osaka", "Kyoto"],
+  "Pakistan": ["Karachi", "Lahore", "Islamabad"],
+  "India": ["Mumbai", "Delhi", "Bengaluru"],
+  "France": ["Paris", "Lyon", "Marseille"]
+}

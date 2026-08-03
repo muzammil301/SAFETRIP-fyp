@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB:       safetrip
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL:      postgresql+asyncpg://postgres:password@db:5432/safetrip
+      SYNC_DATABASE_URL: postgresql://postgres:password@db:5432/safetrip
+      REDIS_URL:         redis://redis:6379/0
+      OWM_API_KEY:       ""
+      GOOGLE_PLACES_API_KEY: ""
+      SECRET_KEY:        change-me-in-production
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./app:/app/app
+
+volumes:
+  postgres_data:

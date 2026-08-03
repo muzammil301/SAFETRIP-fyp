@@ -1,0 +1,218 @@
+disease,feature,threshold,type,penalty,severity_weight,description
+asthma,aqi,150.0,greater,0.30,1.0,High overall AQI triggers breathing difficulty
+asthma,pm2_5,55.5,greater,0.30,1.0,Fine particulate matter deeply penetrates lungs
+asthma,pm2_5,35.5,greater,0.20,0.9,Coarse particles irritate upper airways
+asthma,no2,100.0,greater,0.20,0.9,Nitrogen dioxide inflames bronchial tubes
+asthma,aqi,100,greater,0.20,0.85,Sulfur dioxide causes bronchoconstriction
+asthma,o3,70.0,greater,0.25,0.95,Ozone aggravates airway inflammation
+asthma,humidity,80.0,greater,0.15,0.7,High humidity promotes mold spores and allergens
+asthma,humidity,30.0,less,0.10,0.6,Dry air irritates and desiccates airways
+asthma,wind_speed,10.0,greater,0.10,0.5,High wind disperses pollen and irritants
+asthma,temp,5.0,less,0.15,0.7,Cold air triggers bronchospasm
+bronchitis,aqi,120.0,greater,0.25,1.0,Air pollution inflames bronchial airways
+bronchitis,pm2_5,35.5,greater,0.25,1.0,Fine particles lodge in bronchial lining
+bronchitis,aqi,100,greater,0.20,0.9,high AQI pollution directly damages bronchial mucosa
+bronchitis,no2,100.0,greater,0.15,0.8,NO2 increases susceptibility to respiratory infections
+bronchitis,co,9.0,greater,0.15,0.8,Carbon monoxide reduces oxygen delivery to tissues
+bronchitis,humidity,85.0,greater,0.15,0.7,Humid air promotes bacterial and viral growth
+bronchitis,temp,5.0,less,0.15,0.75,Cold temperatures increase bronchial infection risk
+copd,aqi,100.0,greater,0.35,1.0,Any pollution spike severely worsens COPD
+copd,pm2_5,35.5,greater,0.35,1.0,Fine particles cause irreversible lung damage in COPD
+copd,aqi,100,greater,0.25,0.95,high AQI pollution triggers acute COPD exacerbations
+copd,no2,100.0,greater,0.20,0.9,NO2 reduces lung function in COPD patients
+copd,o3,70.0,greater,0.25,0.95,Ozone worsens COPD mortality risk
+copd,co,9.0,greater,0.20,0.9,CO competes with O2 causing hypoxia in COPD
+copd,temp,0.0,less,0.20,0.85,Cold air triggers acute COPD exacerbations
+copd,wind_speed,15.0,greater,0.10,0.5,Wind-borne particles worsen COPD symptoms
+pneumonia,aqi,100.0,greater,0.25,0.9,Air pollution lowers respiratory immune defenses
+pneumonia,pm2_5,35.5,greater,0.25,0.95,PM2.5 carries pathogens deep into lungs
+pneumonia,humidity,85.0,greater,0.20,0.85,High humidity promotes bacterial growth
+pneumonia,temp,5.0,less,0.25,0.9,Cold air suppresses respiratory immune response
+pneumonia,wind_speed,20.0,greater,0.10,0.6,Wind disperses airborne pathogens
+lung_cancer,pm2_5,12.0,greater,0.30,1.0,Long-term PM2.5 exposure is carcinogenic
+lung_cancer,aqi,100.0,greater,0.25,1.0,Chronic air pollution increases lung cancer risk
+lung_cancer,no2,53.0,greater,0.20,0.9,NO2 promotes mutagenic cellular changes
+lung_cancer,aqi,100,greater,0.15,0.85,Long-term high AQI pollution exposure linked to lung cancer
+lung_cancer,co,4.0,greater,0.15,0.8,Chronic CO exposure contributes to cancer risk
+allergic_rhinitis,aqi,100.0,greater,0.20,0.9,Pollutants intensify nasal allergic response
+allergic_rhinitis,pm2_5,12.0,greater,0.20,0.9,Pollen and fine particles trigger nasal allergies
+allergic_rhinitis,o3,70.0,greater,0.20,0.9,Ozone amplifies allergen potency
+allergic_rhinitis,no2,53.0,greater,0.15,0.8,NO2 sensitizes nasal mucosa to allergens
+allergic_rhinitis,humidity,75.0,greater,0.15,0.75,Humidity promotes mold and dust mite growth
+allergic_rhinitis,wind_speed,15.0,greater,0.15,0.8,Wind disperses pollen and spores
+allergic_rhinitis,temp,20.0,greater,0.10,0.6,Warm temperatures increase pollen production
+hay_fever,pm2_5,12.0,greater,0.25,1.0,Coarse particles carry pollen allergens
+hay_fever,o3,70.0,greater,0.25,0.95,Ozone breaks down pollen proteins increasing allergenicity
+hay_fever,humidity,70.0,greater,0.15,0.75,Humidity accelerates mold spore release
+hay_fever,wind_speed,10.0,greater,0.20,0.9,Wind disperses pollen across large distances
+hay_fever,temp,15.0,greater,0.15,0.7,Warmer temperatures extend pollen season
+hay_fever,no2,53.0,greater,0.15,0.75,NO2 worsens mucosal response to pollen
+heat_stroke,temp,40.0,greater,0.40,1.0,Extreme heat overwhelms body thermoregulation
+heat_stroke,feels_like,42.0,greater,0.35,1.0,Apparent temperature indicates true heat burden
+heat_stroke,humidity,60.0,greater,0.25,0.9,High humidity prevents sweat evaporation
+heat_stroke,uvi,8.0,greater,0.20,0.85,High UV index increases radiant heat load
+heat_stroke,wind_speed,2.0,less,0.10,0.6,Low wind speed reduces convective cooling
+heat_exhaustion,temp,37.0,greater,0.30,1.0,High temperatures cause heat exhaustion
+heat_exhaustion,feels_like,39.0,greater,0.30,1.0,Perceived temperature determines heat stress
+heat_exhaustion,humidity,65.0,greater,0.25,0.9,Humidity reduces sweat cooling efficiency
+heat_exhaustion,uvi,6.0,greater,0.15,0.75,UV exposure adds thermal burden
+heat_exhaustion,wind_speed,3.0,less,0.10,0.6,Lack of wind worsens heat dissipation
+dehydration,temp,38.0,greater,0.25,0.95,High temperature dramatically increases sweat loss
+dehydration,feels_like,40.0,greater,0.25,1.0,Apparent heat drives fluid loss
+dehydration,humidity,60.0,greater,0.20,0.85,Humid heat prevents effective sweat cooling
+dehydration,uvi,7.0,greater,0.15,0.75,UV exposure accelerates fluid loss
+dehydration,wind_speed,2.0,less,0.10,0.5,Calm air reduces evaporative cooling
+hypothermia,temp,0.0,less,0.40,1.0,Freezing temperatures cause dangerous heat loss
+hypothermia,feels_like,-5.0,less,0.40,1.0,Wind chill dramatically lowers effective temperature
+hypothermia,wind_speed,30.0,greater,0.25,0.9,Wind chill multiplies cold exposure risk
+hypothermia,humidity,90.0,greater,0.15,0.7,Wet cold accelerates core temperature loss
+frostbite,temp,-10.0,less,0.35,1.0,Sub-zero temperatures freeze extremity tissues
+frostbite,feels_like,-15.0,less,0.40,1.0,Wind chill determines frostbite onset time
+frostbite,wind_speed,40.0,greater,0.25,0.9,High winds greatly accelerate frostbite risk
+cardiovascular_disease,aqi,100.0,greater,0.30,1.0,Air pollution triggers cardiovascular events
+cardiovascular_disease,pm2_5,35.5,greater,0.35,1.0,Fine particles enter bloodstream causing inflammation
+cardiovascular_disease,no2,100.0,greater,0.25,0.95,NO2 causes endothelial dysfunction
+cardiovascular_disease,co,9.0,greater,0.30,1.0,CO reduces oxygen to heart muscle
+cardiovascular_disease,o3,70.0,greater,0.20,0.9,Ozone triggers cardiac arrhythmias
+cardiovascular_disease,aqi,100,greater,0.20,0.85,high AQI pollution increases risk of acute coronary events
+cardiovascular_disease,temp,35.0,greater,0.20,0.85,Extreme heat strains the cardiovascular system
+cardiovascular_disease,temp,0.0,less,0.20,0.85,Cold causes vasoconstriction and cardiac stress
+cardiovascular_disease,feels_like,38.0,greater,0.15,0.8,Apparent heat increases cardiac workload
+hypertension,aqi,100.0,greater,0.25,0.9,Chronic pollution exposure raises blood pressure
+hypertension,pm2_5,35.5,greater,0.25,0.95,PM2.5 causes arterial stiffening
+hypertension,no2,100.0,greater,0.20,0.9,NO2 promotes vascular oxidative stress
+hypertension,co,9.0,greater,0.20,0.85,CO reduces oxygen causing compensatory hypertension
+hypertension,temp,35.0,greater,0.20,0.85,Heat stress elevates blood pressure acutely
+hypertension,temp,0.0,less,0.20,0.85,Cold-induced vasoconstriction spikes blood pressure
+stroke,aqi,100.0,greater,0.30,1.0,Pollution increases stroke risk via inflammation
+stroke,pm2_5,35.5,greater,0.30,1.0,Fine particles promote blood clot formation
+stroke,co,9.0,greater,0.25,0.95,CO causes cerebral hypoxia increasing stroke risk
+stroke,no2,100.0,greater,0.20,0.9,NO2 promotes thrombosis
+stroke,temp,35.0,greater,0.20,0.85,Heat-induced dehydration raises stroke risk
+stroke,temp,0.0,less,0.20,0.85,Cold triggers prothrombotic vascular response
+eczema,humidity,80.0,greater,0.25,1.0,High humidity promotes microbial skin infections
+eczema,humidity,30.0,less,0.20,0.9,Dry air damages skin barrier function
+eczema,temp,35.0,greater,0.20,0.85,Heat triggers sweating that irritates eczema
+eczema,temp,5.0,less,0.15,0.75,Cold dry air worsens eczema flares
+eczema,aqi,100.0,greater,0.15,0.7,Air pollutants breach the skin barrier
+eczema,uvi,6.0,greater,0.15,0.7,UV exposure can trigger eczema flares
+psoriasis,uvi,6.0,greater,0.20,0.8,UV exposure worsens photosensitive psoriasis
+psoriasis,humidity,30.0,less,0.25,0.9,Dry conditions worsen skin scaling
+psoriasis,temp,5.0,less,0.20,0.8,Cold and low humidity flare psoriasis
+psoriasis,aqi,100.0,greater,0.15,0.7,Pollution triggers systemic inflammatory response
+psoriasis,wind_speed,20.0,greater,0.10,0.6,Wind desiccates skin worsening plaques
+urticaria,uvi,8.0,greater,0.25,0.9,UV exposure triggers solar urticaria
+urticaria,temp,35.0,greater,0.20,0.85,Heat-induced urticaria from cholinergic response
+urticaria,humidity,75.0,greater,0.15,0.7,Humid conditions promote allergic skin reactions
+urticaria,aqi,100.0,greater,0.15,0.7,Environmental pollutants trigger hive formation
+contact_dermatitis,aqi,100.0,greater,0.20,0.85,Airborne chemicals cause skin sensitization
+contact_dermatitis,aqi,100,greater,0.20,0.85,high AQI pollution deposits on skin causing chemical irritation
+contact_dermatitis,no2,100.0,greater,0.15,0.75,NO2 causes oxidative damage to skin
+contact_dermatitis,humidity,80.0,greater,0.15,0.7,Moist conditions enhance chemical penetration
+skin_cancer,uvi,6.0,greater,0.35,1.0,UV radiation causes DNA damage leading to skin cancer
+skin_cancer,uvi,8.0,greater,0.20,1.0,Very high UV dramatically increases carcinoma risk
+skin_cancer,clouds,20.0,less,0.15,0.8,Low cloud cover means more direct UV exposure
+meningitis,temp,5.0,less,0.20,0.85,Cold weather enables meningococcal transmission
+meningitis,humidity,30.0,less,0.20,0.85,Dry air dries nasal mucosa enabling pathogen entry
+meningitis,wind_speed,20.0,greater,0.10,0.6,Wind-borne dust carries meningococcal bacteria
+malaria,temp,25.0,greater,0.30,1.0,Warm temperatures accelerate mosquito reproduction
+malaria,humidity,70.0,greater,0.25,0.95,Humidity supports mosquito breeding and survival
+malaria,rain,10.0,greater,0.25,0.9,Rainfall creates standing water for mosquito breeding
+dengue,temp,27.0,greater,0.30,1.0,Optimal temperature accelerates dengue virus in mosquitoes
+dengue,humidity,70.0,greater,0.25,0.95,Humidity extends mosquito lifespan
+dengue,rain,15.0,greater,0.25,0.9,Heavy rain creates breeding sites for Aedes mosquitoes
+cholera,temp,25.0,greater,0.25,0.9,Warm temperatures accelerate Vibrio cholerae growth
+cholera,rain,20.0,greater,0.30,0.95,Heavy rain contaminates water supply with pathogens
+cholera,humidity,80.0,greater,0.20,0.8,High humidity favors bacterial environmental persistence
+leptospirosis,rain,20.0,greater,0.30,1.0,Flooding exposes population to contaminated water
+leptospirosis,humidity,85.0,greater,0.20,0.85,Wet conditions maintain Leptospira viability
+leptospirosis,temp,25.0,greater,0.20,0.8,Warm temperatures sustain pathogen survival
+typhoid,rain,25.0,greater,0.30,0.95,Heavy rain contaminates drinking water sources
+typhoid,temp,28.0,greater,0.20,0.8,Warm temperatures promote Salmonella typhi growth
+lead_poisoning,aqi,150.0,greater,0.20,0.85,High AQI correlates with heavy metal pollution
+lead_poisoning,pm2_5,55.5,greater,0.25,0.9,Fine particles carry lead and heavy metals
+lead_poisoning,wind_speed,20.0,greater,0.15,0.75,Wind mobilizes contaminated soil particles
+mercury_exposure,aqi,100.0,greater,0.20,0.85,Industrial air pollution carries mercury compounds
+mercury_exposure,aqi,100,greater,0.15,0.75,high AQI pollution from coal combustion co-occurs with mercury
+neurological_sensitivity,aqi,100.0,greater,0.25,0.9,Air pollutants affect central nervous system
+neurological_sensitivity,co,9.0,greater,0.35,1.0,CO binds hemoglobin causing cerebral hypoxia
+neurological_sensitivity,no2,100.0,greater,0.20,0.85,NO2 induces neuroinflammation
+neurological_sensitivity,pm2_5,35.5,greater,0.25,0.9,Ultrafine particles cross blood-brain barrier
+neurological_sensitivity,o3,70.0,greater,0.15,0.8,Ozone oxidative stress damages neural tissue
+neurological_sensitivity,aqi,100,greater,0.15,0.75,high AQI pollution linked to cognitive impairment
+alzheimers_risk,pm2_5,12.0,greater,0.25,0.9,Long-term PM2.5 linked to dementia progression
+alzheimers_risk,no2,53.0,greater,0.20,0.85,NO2 promotes amyloid plaque formation
+alzheimers_risk,co,4.0,greater,0.20,0.85,Chronic low CO reduces cerebral blood flow
+parkinsons_risk,aqi,100.0,greater,0.20,0.85,Air pollution linked to Parkinson's disease risk
+parkinsons_risk,pm2_5,35.5,greater,0.25,0.9,PM2.5 causes neuroinflammation linked to Parkinson's
+parkinsons_risk,no2,100.0,greater,0.15,0.8,NO2 causes dopaminergic neuron damage
+anxiety_disorder,aqi,150.0,greater,0.20,0.75,Pollution exposure increases psychological stress
+anxiety_disorder,temp,38.0,greater,0.15,0.7,Extreme heat exacerbates anxiety and distress
+anxiety_disorder,uvi,8.0,greater,0.10,0.6,High UV increases stress hormone production
+depression,uvi,1.0,less,0.30,0.9,Low UV reduces vitamin D and serotonin production
+depression,clouds,80.0,greater,0.25,0.85,Overcast skies reduce mood-regulating sunlight
+depression,aqi,150.0,greater,0.15,0.7,Chronic pollution exposure worsens mental health
+seasonal_affective_disorder,uvi,1.0,less,0.35,1.0,Low light levels trigger seasonal depression
+seasonal_affective_disorder,clouds,80.0,greater,0.30,0.95,Persistent cloud cover reduces daylight exposure
+seasonal_affective_disorder,temp,5.0,less,0.15,0.7,Cold temperatures reduce outdoor light exposure
+elderly_heat_risk,temp,35.0,greater,0.30,1.0,Elderly less able to regulate body temperature
+elderly_heat_risk,feels_like,37.0,greater,0.30,1.0,Perceived heat strains elderly cardiovascular system
+elderly_heat_risk,humidity,70.0,greater,0.20,0.9,Humidity worsens heat burden in elderly
+elderly_heat_risk,aqi,100.0,greater,0.25,0.95,Elderly highly susceptible to air pollution effects
+elderly_heat_risk,uvi,6.0,greater,0.15,0.75,UV exposure causes rapid skin damage in elderly
+elderly_cold_risk,temp,5.0,less,0.30,1.0,Cold exposure increases elderly mortality risk
+elderly_cold_risk,feels_like,0.0,less,0.30,1.0,Wind chill dangerous for elderly with poor thermoregulation
+elderly_cold_risk,wind_speed,25.0,greater,0.20,0.85,Wind chill amplifies cold risk in elderly
+elderly_cold_risk,humidity,90.0,greater,0.15,0.7,Damp cold penetrates and chills elderly patients faster
+children_respiratory,aqi,100.0,greater,0.30,1.0,Children breathe more air per body weight amplifying risk
+children_respiratory,pm2_5,35.5,greater,0.30,1.0,Developing lungs highly vulnerable to fine particles
+children_respiratory,o3,60.0,greater,0.25,0.95,Ozone impairs lung development in children
+children_respiratory,no2,53.0,greater,0.20,0.9,NO2 linked to reduced lung function in children
+children_respiratory,aqi,100,greater,0.15,0.8,high AQI pollution causes respiratory illness in children
+children_heat_risk,temp,37.0,greater,0.25,0.95,Children's thermoregulation less efficient than adults
+children_heat_risk,feels_like,39.0,greater,0.25,0.95,Children rapidly dehydrate in high perceived heat
+children_heat_risk,humidity,65.0,greater,0.20,0.85,Humidity impairs cooling in children during play
+children_heat_risk,uvi,6.0,greater,0.20,0.85,Children's skin extremely sensitive to UV damage
+pregnant_women_pollution,pm2_5,12.0,greater,0.30,1.0,PM2.5 crosses placenta causing fetal harm
+pregnant_women_pollution,no2,53.0,greater,0.25,0.95,NO2 linked to preterm birth and low birth weight
+pregnant_women_pollution,co,4.0,greater,0.30,1.0,CO causes fetal hypoxia and developmental issues
+pregnant_women_pollution,o3,70.0,greater,0.20,0.9,Ozone oxidative stress harms fetal development
+pregnant_women_heat,temp,37.0,greater,0.30,1.0,High heat linked to neural tube defects and preterm labor
+pregnant_women_heat,feels_like,39.0,greater,0.30,1.0,Apparent heat causes maternal hyperthermia risk
+pregnant_women_heat,humidity,70.0,greater,0.20,0.85,Humid heat increases risk of preeclampsia
+diabetic_complications,temp,35.0,greater,0.25,0.9,Heat increases insulin degradation rate
+diabetic_complications,aqi,100.0,greater,0.20,0.85,Pollution worsens diabetic cardiovascular risk
+diabetic_complications,humidity,80.0,greater,0.15,0.75,High humidity causes foot ulcer infection risk
+diabetic_complications,feels_like,38.0,greater,0.20,0.85,Heat stress disrupts blood glucose regulation
+immunocompromised_infection,aqi,100.0,greater,0.30,1.0,Immunocompromised patients highly vulnerable to pollution
+immunocompromised_infection,pm2_5,35.5,greater,0.25,0.95,Fine particles carry pathogens directly into lungs
+immunocompromised_infection,humidity,85.0,greater,0.20,0.9,High humidity promotes fungal and bacterial growth
+immunocompromised_infection,temp,5.0,less,0.20,0.85,Cold suppresses already-impaired immunity
+renal_disease,temp,38.0,greater,0.25,0.95,Extreme heat causes acute kidney injury from dehydration
+renal_disease,aqi,100.0,greater,0.20,0.85,Pollution-mediated systemic inflammation harms kidneys
+renal_disease,humidity,60.0,greater,0.15,0.75,Heat plus humidity increases fluid loss stressing kidneys
+renal_disease,feels_like,40.0,greater,0.25,0.9,Extreme apparent temperature causes renal stress
+eye_irritation,aqi,100.0,greater,0.20,0.85,Air pollutants cause conjunctival inflammation
+eye_irritation,pm2_5,12.0,greater,0.20,0.85,Coarse particles scratch and inflame eye surface
+eye_irritation,o3,70.0,greater,0.20,0.9,Ozone causes corneal and conjunctival oxidative damage
+eye_irritation,uvi,6.0,greater,0.15,0.75,UV causes photokeratitis and cataracts
+eye_irritation,humidity,20.0,less,0.15,0.7,Dry air causes dry eye and corneal irritation
+eye_irritation,wind_speed,20.0,greater,0.10,0.6,Wind carries particles directly into eyes
+acid_rain_damage,aqi,100,greater,0.30,0.9,high AQI pollution forms sulfurous acid in respiratory tract
+acid_rain_damage,no2,100.0,greater,0.25,0.85,NO2 converts to nitric acid in airways
+acid_rain_damage,rain,10.0,greater,0.20,0.8,Acid rain exposure during precipitation events
+wildfire_smoke,aqi,200.0,greater,0.40,1.0,Wildfire smoke causes severe respiratory emergency
+wildfire_smoke,pm2_5,150.0,greater,0.40,1.0,Wildfire PM2.5 is extremely toxic at high levels
+wildfire_smoke,co,9.0,greater,0.30,0.95,Wildfire CO causes acute poisoning risk
+occupational_lung_disease,pm2_5,55.5,greater,0.30,1.0,Chronic high PM2.5 causes pneumoconiosis
+occupational_lung_disease,aqi,150,greater,0.30,1.0,High high AQI pollution in industrial settings damages lung tissue
+occupational_lung_disease,no2,200.0,greater,0.25,0.95,Industrial NO2 causes nitrogen dioxide poisoning
+flood_related_disease,rain,30.0,greater,0.30,1.0,Extreme rainfall triggers flooding and waterborne disease
+flood_related_disease,humidity,95.0,greater,0.20,0.85,Post-flood humidity promotes dangerous mold growth
+cold_stress_worker,feels_like,-5.0,less,0.30,1.0,Wind chill causes cold stress in outdoor workers
+cold_stress_worker,temp,-5.0,less,0.25,0.9,Sub-zero temperatures cause occupational cold injury
+cold_stress_worker,wind_speed,35.0,greater,0.25,0.9,High wind dramatically worsens cold stress
+heat_stress_worker,temp,35.0,greater,0.30,1.0,High temperatures cause occupational heat illness
+heat_stress_worker,feels_like,38.0,greater,0.30,1.0,Apparent temperature determines heat stress index
+heat_stress_worker,humidity,60.0,greater,0.25,0.9,Humidity prevents sweat from cooling workers
+heat_stress_worker,uvi,8.0,greater,0.15,0.75,High UV increases thermal burden on outdoor workers
