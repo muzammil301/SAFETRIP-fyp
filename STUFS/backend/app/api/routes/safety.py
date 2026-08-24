@@ -10,6 +10,7 @@ from app.schemas.schemas import (
     SafetyScoreRequest, SafetyScoreResponse, CityRankResponse,
     CityRankItem, DiseaseInfo, WeatherOut,
     NearbyAlternatesResponse, NearbyAlternateItem,
+    CityEnvironmentRequest, CityEnvironmentResponse,
 )
 from app.core.security import get_current_user_id
 
@@ -45,7 +46,9 @@ async def _save_search(db: AsyncSession, user_id: Optional[int], result: dict, d
 
 @router.get("/diseases", response_model=List[DiseaseInfo])
 async def list_diseases():
-    """Return all 50 supported health conditions for the dropdown."""
+    """Return all supported health conditions for the dropdown."""
+    if not ml_engine._loaded:
+        raise HTTPException(status_code=503, detail="SafeScore service is unavailable. ML engine failed to load.")
     return [
         DiseaseInfo(slug=d, label=_slug_to_label(d))
         for d in ml_engine.all_diseases
@@ -63,6 +66,34 @@ async def list_supported_cities(q: Optional[str] = Query(None, min_length=1)):
     return cities
 
 
+@router.post("/live", response_model=CityEnvironmentResponse)
+async def get_live_city_environment(payload: CityEnvironmentRequest):
+    """Return live weather and AQI for a city without running the safety-score model."""
+    if not ml_engine._loaded:
+        raise HTTPException(status_code=503, detail="SafeScore service is unavailable. ML engine failed to load.")
+
+    if not ml_engine.city_exists(payload.city_name):
+        raise HTTPException(
+            status_code=404,
+            detail=f"City '{payload.city_name}' not found. Use GET /safety/cities to browse supported cities."
+        )
+
+    try:
+        result = await ml_engine.get_live_city_snapshot(payload.city_name)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Live environment lookup failed: {str(exc)}")
+
+    return CityEnvironmentResponse(
+        city=result["city"],
+        weather=WeatherOut(**result["weather"]),
+        aqi=result["aqi"],
+        crime_index=result["crime_index"],
+        aqi_source=result["aqi_source"],
+        destination_latitude=result.get("destination_latitude"),
+        destination_longitude=result.get("destination_longitude"),
+    )
+
+
 @router.post("/score", response_model=SafetyScoreResponse)
 async def get_safety_score(
     payload: SafetyScoreRequest,
@@ -76,6 +107,9 @@ async def get_safety_score(
     - Runs MLPRegressor inference
     - Returns score 0-100, status, weather, AQI, crime, risk factors
     """
+    if not ml_engine._loaded:
+        raise HTTPException(status_code=503, detail="SafeScore service is unavailable. ML engine failed to load.")
+
     # Validate diseases
     valid = set(ml_engine.all_diseases)
     invalid = [d for d in payload.diseases if d not in valid]
@@ -125,6 +159,9 @@ async def rank_cities(
     Rank all cities by predicted safety score for the given health conditions.
     Uses CSV data + weather proxy for speed (no live API calls per city).
     """
+    if not ml_engine._loaded:
+        raise HTTPException(status_code=503, detail="SafeScore service is unavailable. ML engine failed to load.")
+
     disease_list = [d.strip() for d in diseases.split(",") if d.strip()] if diseases else []
 
     valid = set(ml_engine.all_diseases)
@@ -153,6 +190,9 @@ async def nearby_alternates(
     shortlist_n: int = Query(40, ge=5, le=200),
 ):
     """Return nearby alternate cities ranked by ML score and distance."""
+    if not ml_engine._loaded:
+        raise HTTPException(status_code=503, detail="SafeScore service is unavailable. ML engine failed to load.")
+
     disease_list = [d.strip() for d in diseases.split(",") if d.strip()] if diseases else []
 
     valid = set(ml_engine.all_diseases)

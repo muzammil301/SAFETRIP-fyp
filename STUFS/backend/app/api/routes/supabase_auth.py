@@ -25,6 +25,8 @@ _jwks_cache_fetched_at: Optional[datetime] = None
 
 class SupabaseTokenRequest(BaseModel):
     supabase_token: str
+    username: Optional[str] = None
+    full_name: Optional[str] = None
 
 
 async def fetch_supabase_jwks() -> Dict[str, Any]:
@@ -73,7 +75,7 @@ async def verify_supabase_token(token: str) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"Failed to verify Supabase token: {exc}")
 
 
-def _generate_unique_username(base: str, db: AsyncSession) -> str:
+async def _generate_unique_username(base: str, db: AsyncSession) -> str:
     username = base[:50].lower().replace("@", "_").replace(" ", "_")
     candidate = username
     count = 0
@@ -93,6 +95,14 @@ async def supabase_login(payload: SupabaseTokenRequest, db: AsyncSession = Depen
     email = supabase_payload.get("email")
     metadata = supabase_payload.get("user_metadata") or {}
     full_name = metadata.get("full_name") or metadata.get("name")
+    # optional profile fields
+    age_val = metadata.get("age")
+    try:
+        age = int(age_val) if age_val is not None else None
+    except Exception:
+        age = None
+    city = metadata.get("city")
+    country = metadata.get("country")
 
     if not email or not supabase_id:
         raise HTTPException(status_code=400, detail="Supabase token missing email or user id")
@@ -113,6 +123,9 @@ async def supabase_login(payload: SupabaseTokenRequest, db: AsyncSession = Depen
             full_name=full_name,
             hashed_password=get_password_hash(str(supabase_id)),
             supabase_id=supabase_id,
+            age=age,
+            city=city,
+            country=country,
             is_verified=True,
         )
         db.add(user)
@@ -123,6 +136,13 @@ async def supabase_login(payload: SupabaseTokenRequest, db: AsyncSession = Depen
             user.supabase_id = supabase_id
         if full_name and not user.full_name:
             user.full_name = full_name
+        # update optional profile fields if not already set
+        if user.age is None and age is not None:
+            user.age = age
+        if user.city is None and city:
+            user.city = city
+        if user.country is None and country:
+            user.country = country
         if not user.is_verified:
             user.is_verified = True
         await db.commit()

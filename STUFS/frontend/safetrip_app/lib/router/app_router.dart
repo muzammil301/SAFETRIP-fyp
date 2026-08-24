@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/providers.dart';
 import '../screens/splash_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/home/main_shell.dart';
-import '../screens/explore/explore_screen.dart';
 import '../screens/property/property_detail_screen.dart';
 import '../screens/safety/safety_screen.dart';
 import '../screens/safety/safety_score_screen.dart';
@@ -16,7 +16,6 @@ import '../screens/safety/city_rank_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/bookmarks_screen.dart';
 import '../screens/profile/trips_screen.dart';
-import '../screens/trips/my_trips_screen.dart';
 import '../screens/flights/flight_recommendation_screen.dart';
 import '../screens/restaurants/restaurant_recommendation_screen.dart';
 import '../screens/restaurants/restaurant_detail_screen.dart';
@@ -25,20 +24,27 @@ import '../screens/review/write_review_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/profile/health_profile_screen.dart';
 import '../screens/alerts/safety_alerts_screen.dart';
-import '../screens/explore/explore_destinations_screen.dart';
 
 final _rootKey    = GlobalKey<NavigatorState>();
 final _shellKey   = GlobalKey<NavigatorState>();
 
-final routerProvider = Provider<GoRouter>((_) {
+final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootKey,
     initialLocation: '/splash',
     redirect: (context, state) {
+      final authState = ref.watch(authProvider);
+      final isAuthenticated = authState.whenOrNull(data: (user) => user != null) ?? false;
       final loc = state.matchedLocation;
 
-      if (loc == '/register') return '/home';
       if (state.uri.toString() == '/') return '/splash';
+      if (!isAuthenticated && loc == '/home') {
+        final redirectTo = Uri.encodeComponent(state.uri.toString());
+        return '/login?redirect=$redirectTo';
+      }
+      if (isAuthenticated && loc == '/login') {
+        return state.uri.queryParameters['redirect'] ?? '/home';
+      }
       return null;
     },
     routes: [
@@ -52,14 +58,16 @@ final routerProvider = Provider<GoRouter>((_) {
       ),
       GoRoute(
         path: '/login',
-        builder: (_, __) => const LoginScreen(),
+        builder: (_, state) => LoginScreen(
+          startOnSignUp: state.uri.queryParameters['tab'] == 'signup',
+          redirectTo: state.uri.queryParameters['redirect'] ?? '/home',
+        ),
       ),
       ShellRoute(
         navigatorKey: _shellKey,
         builder: (context, state, child) => MainShell(child: child),
         routes: [
           GoRoute(path: '/home',    builder: (_, __) => const HomeScreen()),
-          GoRoute(path: '/explore', builder: (_, __) => const ExploreScreen()),
           GoRoute(path: '/safety',  builder: (_, __) => const SafetyScreen()),
           GoRoute(path: '/safety/score', builder: (_, __) => const SafetyScoreScreen()),
           GoRoute(path: '/flights', builder: (_, __) => const FlightRecommendationScreen()),
@@ -73,8 +81,6 @@ final routerProvider = Provider<GoRouter>((_) {
             }
             return RestaurantDetailScreen(restaurant: extra);
           }),
-          GoRoute(path: '/trips', builder: (_, __) => const MyTripsScreen()),
-          GoRoute(path: '/explore/destinations', builder: (_, __) => const ExploreDestinationsScreen()),
           GoRoute(path: '/alerts', builder: (_, __) => const SafetyAlertsScreen()),
           GoRoute(path: '/profile/health', builder: (_, __) => const HealthProfileScreen()),
           GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),

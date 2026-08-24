@@ -32,6 +32,9 @@ class Settings(BaseSettings):
 
     # Supabase
     SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
+    SUPABASE_PUBLISHABLE_KEY: str = ""
+    SUPABASE_SECRET_KEY: str = ""
     SUPABASE_JWKS_URL: str = ""
 
     # CORS
@@ -44,6 +47,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "allow"
 
 
 settings = Settings()

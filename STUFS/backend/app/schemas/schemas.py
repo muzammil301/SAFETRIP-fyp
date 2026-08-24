@@ -11,6 +11,9 @@ class UserRegister(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     full_name: Optional[str] = None
     password: str = Field(..., min_length=6)
+    age: Optional[int] = None
+    city: Optional[str] = None
+    country: Optional[str] = None
 
 
 class UserLogin(BaseModel):
@@ -34,7 +37,6 @@ class UserOut(BaseModel):
     age: Optional[int]
     city: Optional[str]
     country: Optional[str]
-    health_conditions: List[str] = []
     safety_score: Optional[float]
     is_verified: bool
     created_at: datetime
@@ -51,7 +53,6 @@ class UserUpdate(BaseModel):
     age: Optional[int] = None
     city: Optional[str] = None
     country: Optional[str] = None
-    health_conditions: Optional[List[str]] = None
     safety_score: Optional[float] = None
 
 
@@ -210,6 +211,10 @@ class SafetyScoreRequest(BaseModel):
     diseases: List[str] = Field(default=[], description="List of disease slugs from /safety/diseases")
 
 
+class CityEnvironmentRequest(BaseModel):
+    city_name: str = Field(..., min_length=2, max_length=200)
+
+
 class WeatherOut(BaseModel):
     temp: float
     humidity: float
@@ -232,6 +237,16 @@ class SafetyScoreResponse(BaseModel):
     crime_index: float
     aqi_source: str
     score_percent: int                     # 0-100 for display
+    destination_latitude: Optional[float] = None
+    destination_longitude: Optional[float] = None
+
+
+class CityEnvironmentResponse(BaseModel):
+    city: str
+    weather: WeatherOut
+    aqi: float
+    crime_index: float
+    aqi_source: str
     destination_latitude: Optional[float] = None
     destination_longitude: Optional[float] = None
 

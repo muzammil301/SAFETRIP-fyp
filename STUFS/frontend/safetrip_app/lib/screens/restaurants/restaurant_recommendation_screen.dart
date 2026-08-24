@@ -5,6 +5,8 @@ import 'package:shimmer/shimmer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 
+import '../../theme/app_theme.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/restaurant_card.dart';
 import '../../models/restaurant.dart';
 import '../../providers/city_provider.dart';
@@ -80,11 +82,11 @@ class _RestaurantRecommendationScreenState extends ConsumerState<RestaurantRecom
     final state = ref.watch(restaurantNotifierProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Verified Restaurants')),
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: AppBar(title: const Text('Verified restaurants')),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
           child: Column(
             children: [
               mappingAsync.when(
@@ -122,11 +124,10 @@ class _RestaurantRecommendationScreenState extends ConsumerState<RestaurantRecom
                                 searchFieldProps: TextFieldProps(controller: _countrySearchController, decoration: const InputDecoration(hintText: 'Search country')),
                                 emptyBuilder: (_, __) => const Center(child: Padding(padding: EdgeInsets.all(16), child: Text('No countries found'))),
                               ),
-                              decoratorProps: DropDownDecoratorProps(
+                              decoratorProps: const DropDownDecoratorProps(
                                 decoration: InputDecoration(
                                   labelText: 'Country',
-                                  border: const OutlineInputBorder(),
-                                  prefixIcon: const Icon(Icons.public_rounded),
+                                  prefixIcon: Icon(Icons.public_rounded),
                                 ),
                               ),
                               onSelected: (value) {
@@ -155,11 +156,10 @@ class _RestaurantRecommendationScreenState extends ConsumerState<RestaurantRecom
                                 searchFieldProps: TextFieldProps(controller: _citySearchController, decoration: const InputDecoration(hintText: 'Search city')),
                                 emptyBuilder: (_, __) => const Center(child: Padding(padding: EdgeInsets.all(16), child: Text('No cities found'))),
                               ),
-                              decoratorProps: DropDownDecoratorProps(
+                              decoratorProps: const DropDownDecoratorProps(
                                 decoration: InputDecoration(
                                   labelText: 'City',
-                                  border: const OutlineInputBorder(),
-                                  prefixIcon: const Icon(Icons.location_city_rounded),
+                                  prefixIcon: Icon(Icons.location_city_rounded),
                                 ),
                               ),
                               onSelected: (value) {
@@ -170,14 +170,10 @@ class _RestaurantRecommendationScreenState extends ConsumerState<RestaurantRecom
                         ],
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: (selectedCityValue == null || selectedCityValue.isEmpty) ? null : _searchRestaurants,
-                          icon: const Icon(Icons.search_rounded),
-                          label: const Text('Search'),
-                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                        ),
+                      AppButton(
+                        label: 'Search restaurants',
+                        icon: Icons.search_rounded,
+                        onPressed: (selectedCityValue == null || selectedCityValue.isEmpty) ? null : _searchRestaurants,
                       ),
                     ],
                   );

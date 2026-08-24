@@ -5,373 +5,325 @@ import 'package:go_router/go_router.dart';
 
 import '../../providers/providers.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/property_card.dart';
-import '../../widgets/shimmer_loader.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/stat_chip.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/safe_gauge.dart';
-import '../../widgets/horizontal_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+    final user = auth.valueOrNull;
+    final cityName = user?.city?.trim().isNotEmpty == true ? user!.city! : 'Dubai';
+    final cityEnvironment = ref.watch(cityEnvironmentProvider(cityName));
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          // ── App Bar ────────────────────────────────────────────────────
-          SliverAppBar(
-            floating: true,
-            snap: true,
-            backgroundColor: AppColors.surface,
-            elevation: 0,
-            centerTitle: false,
-            titleSpacing: 16,
-            title: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF2AF598), Color(0xFF00C6A7)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x332AF598),
-                        blurRadius: 20,
-                        offset: Offset(0, 10),
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySurface,
+                        borderRadius: BorderRadius.circular(AppRadii.lg),
                       ),
-                    ],
-                  ),
-                  child: const Icon(Icons.flight_takeoff_rounded,
-                      color: Colors.white, size: 20),
-                ),
-                const SizedBox(width: 12),
-                const Text('SafeTrip',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20,
-                        fontFamily: 'Poppins')),
-              ],
-            ),
-            actions: [
-              _DarkIconButton(
-                icon: Icons.search_rounded,
-                onTap: () => context.push('/search'),
-              ),
-              _DarkIconButton(
-                icon: Icons.notifications_outlined,
-                onTap: () {},
-              ),
-            ],
-          ),
-
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ── Greeting + header ─────────────────────────────────
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF1E8FFF), Color(0xFF6A68FF)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                      child: const Icon(Icons.flight_takeoff_rounded, color: AppColors.primary, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Good evening', style: AppTextStyles.caption),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Welcome back${user != null ? ', ${user.displayName}' : ''}',
+                            style: AppTextStyles.heading.copyWith(fontSize: 18),
                           ),
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: const [
-                            BoxShadow(color: Colors.black26, blurRadius: 18, offset: Offset(0, 12)),
-                          ],
-                        ),
-                        child: const Icon(Icons.person, color: Colors.white, size: 28),
+                        ],
                       ),
-                      const SizedBox(width: 14),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Good evening,', style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontFamily: 'Poppins')),
-                            SizedBox(height: 4),
-                            Text('User Name', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, fontFamily: 'Poppins')),
-                          ],
-                        ),
-                      ),
-                      _DarkIconButton(
-                        icon: Icons.notifications_outlined,
-                        onTap: () => context.push('/notifications'),
-                      ),
-                      _DarkIconButton(
-                        icon: Icons.search_rounded,
-                        onTap: () => context.push('/search'),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── AI SafeScore Hero ─────────────────────────────────
-                Container(
-                  margin: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppColors.surface.withOpacity(0.95), AppColors.surface.withOpacity(0.76)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white12),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 22, offset: Offset(0, 14))],
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Check City Safety Score', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, fontFamily: 'Poppins')),
-                            const SizedBox(height: 8),
-                            const Text('Real-time AQI, weather & crime analysis', style: TextStyle(color: AppColors.textSecondary, fontSize: 13, fontFamily: 'Poppins')),
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF00C853).withOpacity(0.14),
-                                borderRadius: BorderRadius.circular(14),
+                    _HeaderIcon(icon: Icons.search_rounded, onTap: () => context.push('/search')),
+                    const SizedBox(width: 8),
+                    _HeaderIcon(icon: Icons.notifications_none_rounded, onTap: () {}),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () => context.push('/profile'),
+                      borderRadius: BorderRadius.circular(999),
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: AppColors.primary,
+                        backgroundImage: user?.avatarUrl?.isNotEmpty == true
+                            ? NetworkImage(user!.avatarUrl!) as ImageProvider
+                            : null,
+                        child: user?.avatarUrl?.isNotEmpty == true
+                            ? null
+                            : Text(
+                                user?.initials ?? 'U',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: const [
-                                  Icon(Icons.check_circle, color: Color(0xFF00C853), size: 16),
-                                  SizedBox(width: 8),
-                                  Text('AI Powered', style: TextStyle(color: Color(0xFF00C853), fontSize: 12, fontFamily: 'Poppins')),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
-                      const SizedBox(width: 18),
-                      const SizedBox(
-                        width: 130,
-                        child: SafeGauge(value: 0.84, size: 130),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── Key safety points ─────────────────────────────────
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _SmallMetric(icon: Icons.cloud, label: 'AQI', value: '8.4'),
-                      _SmallMetric(icon: Icons.thermostat, label: 'Weather', value: '32°F'),
-                      _SmallMetric(icon: Icons.shield, label: 'Crime', value: 'Low'),
-                      _SmallMetric(icon: Icons.health_and_safety, label: 'Health', value: 'No Risk'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ── Recommended Flights ───────────────────────────────
-                const _SectionHeader(title: 'Recommended Safe Flights', actionLabel: 'See all', onActionRoute: '/flights'),
-                SizedBox(
-                  height: 190,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    separatorBuilder: (_,__) => const SizedBox(width: 14),
-                    itemBuilder: (_, i) => HorizontalCard(
-                      title: 'JFK → LAX',
-                      subtitle: 'Safe Score: High  •  Dep 08:30',
-                      imageUrl: 'https://picsum.photos/400/200?image=10',
-                      onTap: () => context.push('/flights'),
                     ),
-                    itemCount: 4,
-                  ),
+                  ],
                 ),
-
-                const SizedBox(height: 14),
-                const _SectionHeader(title: 'Verified Restaurants', actionLabel: 'See all', onActionRoute: '/restaurants'),
-                SizedBox(
-                  height: 190,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    separatorBuilder: (_,__) => const SizedBox(width: 14),
-                    itemBuilder: (_, i) => HorizontalCard(
-                      title: 'Green Sprout Bistro',
-                      subtitle: 'Safe Score: 8.9',
-                      imageUrl: 'https://picsum.photos/400/200?image=30',
-                      onTap: () => context.push('/restaurants'),
-                    ),
-                    itemCount: 6,
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-                const _SectionHeader(title: 'Popular Destinations'),
-                SizedBox(
-                  height: 170,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    separatorBuilder: (_,__) => const SizedBox(width: 14),
-                    itemBuilder: (_, i) => HorizontalCard(
-                      title: ['Dubai','London','New York','Tokyo'][i % 4],
-                      subtitle: 'Safe Score: ${8 + i / 10}',
-                      imageUrl: 'https://picsum.photos/400/200?image=${40+i}',
-                      onTap: () => context.push('/explore'),
-                    ),
-                    itemCount: 4,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-                // ── Quick actions
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _QuickAction(icon: Icons.hotel, label: 'Hotels', onTap: () => context.push('/explore')),
-                      _QuickAction(icon: Icons.flight, label: 'Flights', onTap: () => context.push('/flights')),
-                      _QuickAction(icon: Icons.restaurant, label: 'Restaurants', onTap: () => context.push('/restaurants')),
-                      _QuickAction(icon: Icons.place, label: 'Attractions', onTap: () => context.push('/explore')),
-                      _QuickAction(icon: Icons.shield, label: 'SafeScore', onTap: () => context.push('/safety')),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 80),
-              ],
+              ),
             ),
-          ),
-        ],
+            if (user != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
+                  child: AppCard(
+                    padding: const EdgeInsets.all(18),
+                    onTap: () => context.push('/profile'),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: AppColors.primarySurface,
+                          backgroundImage: user.avatarUrl?.isNotEmpty == true
+                              ? NetworkImage(user.avatarUrl!) as ImageProvider
+                              : null,
+                          child: user.avatarUrl?.isNotEmpty == true
+                              ? null
+                              : Text(
+                                  user.initials,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Your profile', style: AppTextStyles.caption),
+                              const SizedBox(height: 6),
+                              Text(user.displayName, style: AppTextStyles.heading.copyWith(fontSize: 18)),
+                              const SizedBox(height: 6),
+                              Text(
+                                user.bio?.isNotEmpty == true ? user.bio! : 'Tap to manage account, trips and saved places',
+                                style: AppTextStyles.body.copyWith(fontSize: 13),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: AppCard(
+                  padding: const EdgeInsets.all(18),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isNarrow = constraints.maxWidth < 380;
+                      return isNarrow
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Check city safety', style: AppTextStyles.heading.copyWith(fontSize: 18)),
+                                const SizedBox(height: 8),
+                                Text('Real-time AQI, weather, crime and health insights.', style: AppTextStyles.body.copyWith(fontSize: 13)),
+                                const SizedBox(height: 14),
+                                Row(
+                                  children: const [
+                                    StatusPill(label: 'AI powered', color: AppColors.primary, icon: Icons.auto_awesome_rounded),
+                                    SizedBox(width: 8),
+                                    StatusPill(label: 'Live', color: AppColors.warning, icon: Icons.offline_bolt_rounded),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                AppButton(label: 'Check safety', onPressed: () => context.push('/safety')),
+                                const SizedBox(height: 16),
+                                Center(child: SizedBox(width: 118, child: SafeGauge(value: 0.84, size: 118))),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Check city safety', style: AppTextStyles.heading.copyWith(fontSize: 18)),
+                                      const SizedBox(height: 8),
+                                      Text('Real-time AQI, weather, crime and health insights.', style: AppTextStyles.body.copyWith(fontSize: 13)),
+                                      const SizedBox(height: 14),
+                                      Row(
+                                        children: const [
+                                          StatusPill(label: 'AI powered', color: AppColors.primary, icon: Icons.auto_awesome_rounded),
+                                          SizedBox(width: 8),
+                                          StatusPill(label: 'Live', color: AppColors.warning, icon: Icons.offline_bolt_rounded),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 16),
+                                      AppButton(label: 'Check safety', onPressed: () => context.push('/safety')),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                const SizedBox(width: 118, child: SafeGauge(value: 0.84, size: 118)),
+                              ],
+                            );
+                    },
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Text(
+                        'Live conditions for $cityName',
+                        style: AppTextStyles.caption.copyWith(fontSize: 12),
+                      ),
+                    ),
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: AppSpacing.sm,
+                      crossAxisSpacing: AppSpacing.sm,
+                      childAspectRatio: 1.05,
+                      children: cityEnvironment.when(
+                        data: (result) => [
+                          StatChip(
+                            label: 'AQI',
+                            value: result.aqi.toStringAsFixed(0),
+                            icon: Icons.air_rounded,
+                            color: result.aqi <= 50 ? AppColors.primary : AppColors.warning,
+                          ),
+                          StatChip(
+                            label: 'Weather',
+                            value: '${result.weather.temp.toStringAsFixed(0)}°C',
+                            icon: Icons.thermostat_rounded,
+                            color: AppColors.primary,
+                          ),
+                          StatChip(
+                            label: 'Crime',
+                            value: result.crimeIndex.toStringAsFixed(0),
+                            icon: Icons.shield_rounded,
+                          ),
+                          StatChip(
+                            label: 'Source',
+                            value: result.aqiSource.contains('live') ? 'Live' : 'Cached',
+                            icon: Icons.health_and_safety_rounded,
+                          ),
+                        ],
+                        loading: () => [
+                          const StatChip(label: 'AQI', value: '—', icon: Icons.air_rounded),
+                          const StatChip(label: 'Weather', value: '—', icon: Icons.thermostat_rounded),
+                          const StatChip(label: 'Crime', value: 'Low', icon: Icons.shield_rounded),
+                          const StatChip(label: 'Health', value: 'Checking', icon: Icons.health_and_safety_rounded),
+                        ],
+                        error: (_, __) => [
+                          const StatChip(label: 'AQI', value: '—', icon: Icons.air_rounded),
+                          const StatChip(label: 'Weather', value: '—', icon: Icons.thermostat_rounded),
+                          const StatChip(label: 'Crime', value: 'Low', icon: Icons.shield_rounded),
+                          const StatChip(label: 'Health', value: 'Pending', icon: Icons.health_and_safety_rounded),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppCard(
+                        padding: const EdgeInsets.all(16),
+                        onTap: () => context.push('/flights'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.flight_takeoff_rounded, color: AppColors.primary),
+                            const SizedBox(height: 12),
+                            Text('Flights', style: AppTextStyles.heading.copyWith(fontSize: 16)),
+                            const SizedBox(height: 4),
+                            Text('Search tailored routes', style: AppTextStyles.caption),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: AppCard(
+                        padding: const EdgeInsets.all(16),
+                        onTap: () => context.push('/restaurants'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.restaurant_menu_rounded, color: AppColors.primary),
+                            const SizedBox(height: 12),
+                            Text('Restaurants', style: AppTextStyles.heading.copyWith(fontSize: 16)),
+                            const SizedBox(height: 4),
+                            Text('Verified local picks', style: AppTextStyles.caption),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 88)),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _DarkIconButton extends StatelessWidget {
+class _HeaderIcon extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _DarkIconButton({required this.icon, required this.onTap});
+  const _HeaderIcon({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Material(
-        color: AppColors.surface.withOpacity(0.16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            child: Icon(icon, color: Colors.white, size: 22),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Hero Search Bar ───────────────────────────────────────────────────────────
-
-class _HeroSearchBar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => context.push('/search'),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                const Icon(Icons.search_rounded, color: AppColors.primary, size: 22),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Where do you want to go?',
-                    style: TextStyle(
-                      color: AppColors.textHint,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.tune_rounded, color: AppColors.primary, size: 18),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SmallMetric extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  const _SmallMetric({required this.icon, required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.elevated,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.border),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: AppColors.primary, size: 20),
-            const SizedBox(height: 8),
-            Text(value,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-          ],
-        ),
+        child: Icon(icon, color: AppColors.textPrimary, size: 20),
       ),
     );
   }
@@ -385,268 +337,26 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF4A3AFF), Color(0xFF1ECDFF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: const [
-                BoxShadow(color: Color(0x2200C6A7), blurRadius: 20, offset: Offset(0, 12)),
-              ],
-            ),
-            child: Icon(icon, color: Colors.white, size: 28),
-          ),
-          const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontFamily: 'Poppins')),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Category Row ─────────────────────────────────────────────────────────────
-
-class _CategoryRow extends StatelessWidget {
-  const _CategoryRow();
-
-  static const _categories = [
-    {'icon': Icons.hotel_rounded,       'label': 'Hotels',       'color': 0xFF00AA6C, 'type': 'hotel'},
-    {'icon': Icons.restaurant_rounded,  'label': 'Restaurants',  'color': 0xFFFF6B35, 'type': 'restaurant'},
-    {'icon': Icons.attractions_rounded, 'label': 'Attractions',  'color': 0xFF7C4DFF, 'type': 'attraction'},
-    {'icon': Icons.shield_rounded,      'label': 'SafeScore',    'color': 0xFF00BCD4, 'type': 'safety'},
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 100,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemCount: _categories.length,
-        itemBuilder: (context, i) {
-          final cat = _categories[i];
-          final color = Color(cat['color'] as int);
-          return GestureDetector(
-            onTap: () {
-              if (cat['type'] == 'safety') {
-                context.go('/safety');
-              } else {
-                context.go('/explore');
-              }
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Icon(cat['icon'] as IconData, color: color, size: 26),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  cat['label'] as String,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ── Section Header ────────────────────────────────────────────────────────────
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String? actionLabel;
-  final String? onActionRoute;
-
-  const _SectionHeader({
-    required this.title,
-    this.actionLabel,
-    this.onActionRoute,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary)),
-          if (actionLabel != null)
-            GestureDetector(
-              onTap: () => context.go(onActionRoute!),
-              child: Text(
-                actionLabel!,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Property Horizontal Row ───────────────────────────────────────────────────
-
-class _PropertyRow extends ConsumerWidget {
-  final String type;
-  const _PropertyRow({required this.type});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final props = ref.watch(
-      propertiesProvider(PropertyQueryParams(type: type, page: 1)),
-    );
-
-    return SizedBox(
-      height: 230,
-      child: props.when(
-        loading: () => ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: 3,
-          separatorBuilder: (_, __) => const SizedBox(width: 12),
-          itemBuilder: (_, __) => const ShimmerCard(width: 190, height: 230),
-        ),
-        error: (_, __) => const Center(
-          child: Text('Failed to load', style: TextStyle(color: AppColors.textSecondary)),
-        ),
-        data: (data) {
-          final list = (data['items'] as List)
-              .map((e) => e as Map<String, dynamic>)
-              .toList();
-          if (list.isEmpty) return const SizedBox();
-          return ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, i) => PropertyCard(data: list[i]),
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ── SafeScore Promo Banner ─────────────────────────────────────────────────────
-
-class _SafeScorePromo extends StatelessWidget {
-  const _SafeScorePromo();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.go('/safety'),
+      borderRadius: BorderRadius.circular(AppRadii.md),
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF00AA6C), Color(0xFF007A4D)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.35),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: AppColors.elevated,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.25),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      '✨ AI-Powered',
-                      style: TextStyle(
-                          color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Check City\nSafety Score',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Real-time AQI, weather &\ncrime analysis',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Check Now →',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.shield_rounded, color: Colors.white, size: 80),
+            Icon(icon, color: AppColors.primary, size: 18),
+            const SizedBox(width: 8),
+            Text(label, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary, fontSize: 13)),
           ],
         ),
       ),
     );
   }
 }
+

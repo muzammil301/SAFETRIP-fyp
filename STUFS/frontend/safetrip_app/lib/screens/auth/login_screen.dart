@@ -33,6 +33,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   final _signUpUsernameCtrl = TextEditingController();
   final _signUpEmailCtrl = TextEditingController();
   final _signUpPassCtrl = TextEditingController();
+  final _signUpAgeCtrl = TextEditingController();
+  final _signUpCityCtrl = TextEditingController();
+  final _signUpCountryCtrl = TextEditingController();
   bool _signInLoading = false;
   bool _signUpLoading = false;
   bool _obscureSignIn = true;
@@ -59,6 +62,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     _signUpUsernameCtrl.dispose();
     _signUpEmailCtrl.dispose();
     _signUpPassCtrl.dispose();
+    _signUpAgeCtrl.dispose();
+    _signUpCityCtrl.dispose();
+    _signUpCountryCtrl.dispose();
     super.dispose();
   }
 
@@ -99,6 +105,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             _signUpUsernameCtrl.text.trim(),
             _signUpPassCtrl.text,
             fullName: _signUpNameCtrl.text.trim(),
+            age: int.tryParse(_signUpAgeCtrl.text.trim()),
+            city: _signUpCityCtrl.text.trim().isEmpty ? null : _signUpCityCtrl.text.trim(),
+            country: _signUpCountryCtrl.text.trim().isEmpty ? null : _signUpCountryCtrl.text.trim(),
           );
       if (!mounted) return;
       context.go(widget.redirectTo);
@@ -377,6 +386,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                         formKey: _signUpFormKey,
                                         fullNameCtrl: _signUpNameCtrl,
                                         usernameCtrl: _signUpUsernameCtrl,
+                                        ageCtrl: _signUpAgeCtrl,
+                                        cityCtrl: _signUpCityCtrl,
+                                        countryCtrl: _signUpCountryCtrl,
                                         emailCtrl: _signUpEmailCtrl,
                                         passCtrl: _signUpPassCtrl,
                                         obscureText: _obscureSignUp,
@@ -516,10 +528,13 @@ class _SignInForm extends StatelessWidget {
   }
 }
 
-class _SignUpForm extends StatelessWidget {
+class _SignUpForm extends ConsumerWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController fullNameCtrl;
   final TextEditingController usernameCtrl;
+  final TextEditingController ageCtrl;
+  final TextEditingController cityCtrl;
+  final TextEditingController countryCtrl;
   final TextEditingController emailCtrl;
   final TextEditingController passCtrl;
   final bool obscureText;
@@ -534,6 +549,9 @@ class _SignUpForm extends StatelessWidget {
     required this.formKey,
     required this.fullNameCtrl,
     required this.usernameCtrl,
+    required this.ageCtrl,
+    required this.cityCtrl,
+    required this.countryCtrl,
     required this.emailCtrl,
     required this.passCtrl,
     required this.obscureText,
@@ -546,7 +564,7 @@ class _SignUpForm extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
       child: Form(
@@ -569,6 +587,29 @@ class _SignUpForm extends StatelessWidget {
               hintText: 'janetravels',
               prefixIcon: Icons.alternate_email_rounded,
               validator: (value) => value != null && value.trim().length >= 3 ? null : 'Username must be at least 3 characters',
+            ),
+            const SizedBox(height: 12),
+            AuthField(
+              controller: ageCtrl,
+              label: 'Age',
+              hintText: 'e.g. 30',
+              keyboardType: TextInputType.number,
+              prefixIcon: Icons.cake_outlined,
+              validator: (value) => value == null || value.trim().isEmpty || int.tryParse(value) != null ? null : 'Enter a valid age',
+            ),
+            const SizedBox(height: 12),
+            AuthField(
+              controller: cityCtrl,
+              label: 'City',
+              hintText: 'e.g. London',
+              prefixIcon: Icons.location_city_outlined,
+            ),
+            const SizedBox(height: 12),
+            AuthField(
+              controller: countryCtrl,
+              label: 'Country',
+              hintText: 'e.g. United Kingdom',
+              prefixIcon: Icons.public_outlined,
             ),
             const SizedBox(height: 12),
             AuthField(

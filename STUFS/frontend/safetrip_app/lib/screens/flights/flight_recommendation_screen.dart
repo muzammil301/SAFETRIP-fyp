@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/status_pill.dart';
 
 class FlightRecommendationScreen extends StatefulWidget {
   const FlightRecommendationScreen({super.key});
@@ -178,36 +181,32 @@ class _FlightRecommendationScreenState extends State<FlightRecommendationScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Flight Recommendations')),
+      appBar: AppBar(title: const Text('Flight recommendations')),
       backgroundColor: AppColors.background,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSearchCard(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             if (_loading)
               const Center(child: CircularProgressIndicator())
             else if (_error != null)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(12),
+              AppCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline_rounded, color: AppColors.danger),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(_error!, style: AppTextStyles.body.copyWith(color: AppColors.danger))),
+                  ],
                 ),
-                child: Text(_error!, style: const TextStyle(color: Colors.red)),
               )
             else if (_flights.isEmpty)
-              Container(
-                width: double.infinity,
+              AppCard(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text('No flights found. Try a different route or date.'),
+                child: Text('No flights found. Try a different route or date.', style: AppTextStyles.body),
               )
             else
               ..._flights.map((flight) => _buildFlightCard(flight)),
@@ -218,114 +217,107 @@ class _FlightRecommendationScreenState extends State<FlightRecommendationScreen>
   }
 
   Widget _buildSearchCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: _originController,
-              decoration: const InputDecoration(labelText: 'Origin', hintText: 'Search origin airport', suffixIcon: Icon(Icons.flight)),
-              onTap: () => _pickAirport(_originController),
-              onChanged: (_) {
-                _originIata = null;
-              },
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _destinationController,
-              decoration: const InputDecoration(labelText: 'Destination', hintText: 'Search destination airport', suffixIcon: Icon(Icons.flight_land)),
-              onTap: () => _pickAirport(_destinationController),
-              onChanged: (_) {
-                _destinationIata = null;
-              },
-            ),
-            const SizedBox(height: 12),
-            InputDecorator(
-              decoration: const InputDecoration(labelText: 'Duration'),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _selectedDuration,
-                  isExpanded: true,
-                  items: _durationOptions.map((value) {
-                    return DropdownMenuItem(value: value, child: Text(value));
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedDuration = value;
-                      });
-                    }
-                  },
-                ),
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Find a safer route', style: AppTextStyles.heading.copyWith(fontSize: 18)),
+          const SizedBox(height: 8),
+          Text('Compare routes, cabin options and availability with the same travel flow.', style: AppTextStyles.body.copyWith(fontSize: 13)),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _originController,
+            decoration: const InputDecoration(labelText: 'Origin', hintText: 'Search origin airport', suffixIcon: Icon(Icons.flight_takeoff_rounded)),
+            onTap: () => _pickAirport(_originController),
+            onChanged: (_) {
+              _originIata = null;
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _destinationController,
+            decoration: const InputDecoration(labelText: 'Destination', hintText: 'Search destination airport', suffixIcon: Icon(Icons.flight_land_rounded)),
+            onTap: () => _pickAirport(_destinationController),
+            onChanged: (_) {
+              _destinationIata = null;
+            },
+          ),
+          const SizedBox(height: 12),
+          InputDecorator(
+            decoration: const InputDecoration(labelText: 'Duration'),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: _selectedDuration,
+                isExpanded: true,
+                items: _durationOptions.map((value) {
+                  return DropdownMenuItem(value: value, child: Text(value));
+                }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() {
+                      _selectedDuration = value;
+                    });
+                  }
+                },
               ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _airlineController,
-              decoration: const InputDecoration(labelText: 'Airline (optional)', hintText: 'Emirates'),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: InputDecorator(
-                    decoration: const InputDecoration(labelText: 'Cabin class'),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _cabinClass,
-                        hint: const Text('Any'),
-                        isExpanded: true,
-                        items: const [
-                          DropdownMenuItem(value: 'economy', child: Text('Economy')),
-                          DropdownMenuItem(value: 'premium_economy', child: Text('Premium Economy')),
-                          DropdownMenuItem(value: 'business', child: Text('Business')),
-                          DropdownMenuItem(value: 'first', child: Text('First')),
-                        ],
-                        onChanged: (value) {
-                          setState(() {
-                            _cabinClass = value;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: InputDecorator(
-                    decoration: const InputDecoration(labelText: 'Passengers'),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.remove),
-                          onPressed: _passengerCount > 1
-                              ? () => setState(() => _passengerCount--)
-                              : null,
-                        ),
-                        Expanded(child: Text('$_passengerCount')),
-                        IconButton(
-                          icon: const Icon(Icons.add),
-                          onPressed: _passengerCount < 9
-                              ? () => setState(() => _passengerCount++)
-                              : null,
-                        ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _airlineController,
+            decoration: const InputDecoration(labelText: 'Airline (optional)', hintText: 'Emirates'),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: InputDecorator(
+                  decoration: const InputDecoration(labelText: 'Cabin class'),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _cabinClass,
+                      hint: const Text('Any'),
+                      isExpanded: true,
+                      items: const [
+                        DropdownMenuItem(value: 'economy', child: Text('Economy')),
+                        DropdownMenuItem(value: 'premium_economy', child: Text('Premium Economy')),
+                        DropdownMenuItem(value: 'business', child: Text('Business')),
+                        DropdownMenuItem(value: 'first', child: Text('First')),
                       ],
+                      onChanged: (value) {
+                        setState(() {
+                          _cabinClass = value;
+                        });
+                      },
                     ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _searchFlights,
-                child: const Text('Search Flights'),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: InputDecorator(
+                  decoration: const InputDecoration(labelText: 'Passengers'),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove),
+                        onPressed: _passengerCount > 1 ? () => setState(() => _passengerCount--) : null,
+                      ),
+                      Expanded(child: Text('$_passengerCount', textAlign: TextAlign.center, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary))),
+                      IconButton(
+                        icon: const Icon(Icons.add),
+                        onPressed: _passengerCount < 9 ? () => setState(() => _passengerCount++) : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AppButton(label: 'Search flights', onPressed: _searchFlights),
+        ],
       ),
     );
   }
@@ -348,99 +340,89 @@ class _FlightRecommendationScreenState extends State<FlightRecommendationScreen>
     if (flight['departure_terminal'] != null) terminals.add('D ${flight['departure_terminal']}');
     if (flight['arrival_terminal'] != null) terminals.add('A ${flight['arrival_terminal']}');
 
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (airlineLogo != null && airlineLogo.isNotEmpty)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      airlineLogo,
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.flight, size: 48, color: AppColors.primary),
-                    ),
-                  )
-                else
-                  const Icon(Icons.flight, size: 48, color: AppColors.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(airline, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      const SizedBox(height: 4),
-                      Text('Flight ${flight['flight_number'] ?? '-'}', style: const TextStyle(fontSize: 14)),
-                      const SizedBox(height: 2),
-                      Text(route, style: const TextStyle(color: Colors.grey)),
-                    ],
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (airlineLogo != null && airlineLogo.isNotEmpty)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    airlineLogo,
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.flight, size: 48, color: AppColors.primary),
                   ),
+                )
+              else
+                const Icon(Icons.flight, size: 48, color: AppColors.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(airline, style: AppTextStyles.heading.copyWith(fontSize: 16)),
+                    const SizedBox(height: 4),
+                    Text('Flight ${flight['flight_number'] ?? '-'}', style: AppTextStyles.body.copyWith(fontSize: 13)),
+                    const SizedBox(height: 2),
+                    Text(route, style: AppTextStyles.caption),
+                  ],
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text('Stops: $stops', style: const TextStyle(fontSize: 12)),
+              ),
+              StatusPill(label: 'Stops: $stops', color: AppColors.primary, icon: Icons.route_rounded),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: Text('Depart: $departure', style: AppTextStyles.body.copyWith(color: AppColors.textPrimary))),
+              Expanded(child: Text('Arrive: $arrival', style: AppTextStyles.body.copyWith(color: AppColors.textPrimary))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (terminals.isNotEmpty)
+            Text(terminals.join(' · '), style: AppTextStyles.caption),
+          const SizedBox(height: 8),
+          Text('Duration: $duration', style: AppTextStyles.body),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _infoChip('Cabin', cabin),
+              _infoChip('Aircraft', aircraft),
+              _infoChip('Baggage', baggage.toString()),
+              _infoChip('Status', bookingStatus),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: Text('Price: $price', style: AppTextStyles.heading.copyWith(fontSize: 16))),
+              if (flight['booking_link'] != null)
+                TextButton(
+                  onPressed: () async {
+                    final url = Uri.tryParse(flight['booking_link'] as String);
+                    if (url != null && await canLaunchUrl(url)) {
+                      await launchUrl(url);
+                    }
+                  },
+                  child: const Text('Book'),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(child: Text('Depart: $departure', style: const TextStyle(fontWeight: FontWeight.w600))),
-                Expanded(child: Text('Arrive: $arrival', style: const TextStyle(fontWeight: FontWeight.w600))),
-              ],
-            ),
-            const SizedBox(height: 6),
-            if (terminals.isNotEmpty)
-              Text(terminals.join(' · '), style: const TextStyle(color: Colors.grey, fontSize: 12)),
-            const SizedBox(height: 8),
-            Text('Duration: $duration'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _infoChip('Cabin', cabin),
-                _infoChip('Aircraft', aircraft),
-                _infoChip('Baggage', baggage.toString()),
-                _infoChip('Status', bookingStatus),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(child: Text('Price: $price', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-                if (flight['booking_link'] != null)
-                  TextButton(
-                    onPressed: () async {
-                      final url = Uri.tryParse(flight['booking_link'] as String);
-                      if (url != null && await canLaunchUrl(url)) {
-                        await launchUrl(url);
-                      }
-                    },
-                    child: const Text('Book'),
-                  ),
-              ],
-            ),
-            if (flight['layover_details'] != null)
-              Text('Layover: ${flight['layover_details']}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-          ],
-        ),
+            ],
+          ),
+          if (flight['layover_details'] != null)
+            Text('Layover: ${flight['layover_details']}', style: AppTextStyles.caption),
+        ],
       ),
     );
   }
@@ -449,10 +431,11 @@ class _FlightRecommendationScreenState extends State<FlightRecommendationScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: AppColors.elevated,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Text('$label: $value', style: const TextStyle(fontSize: 12)),
+      child: Text('$label: $value', style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary)),
     );
   }
 }

@@ -4,14 +4,21 @@ import 'package:flutter/foundation.dart';
 class AppConstants {
   // ── API ──────────────────────────────────────────────────────────────────
   static String get baseUrl {
-    if (kIsWeb) {
-      return 'http://localhost:8000/api/v1';
+    const defaultWebHost = 'http://localhost:8000/api/v1';
+    const defaultMobileHost = 'http://10.0.2.2:8000/api/v1';
+
+    final envHost = const String.fromEnvironment('API_BASE_URL');
+    if (envHost.isNotEmpty) {
+      return envHost;
     }
 
-    const androidEmulatorHost = 'http://10.0.2.2:8000/api/v1';
+    if (kIsWeb) {
+      return defaultWebHost;
+    }
 
-    return androidEmulatorHost;
+    return defaultMobileHost;
   }
+  // Use flutter build with --dart-define=API_BASE_URL=http://192.168.18.140:8000/api/v1
   // static const String baseUrl    = 'http://localhost:8000/api/v1'; // iOS simulator
   // static const String baseUrl    = 'https://your-production.api.com/api/v1';
 
@@ -34,6 +41,6 @@ class AppConstants {
 
   // ── Supabase (Google OAuth) ──────────────────────────────────────────────
   // Get from https://supabase.com — Project Settings > API
-  static const String supabaseUrl = 'https://your-project.supabase.co';
-  static const String supabaseAnonKey = 'your-anon-key';
+  static const String supabaseUrl = 'https://hsqfjjokmqsirqfiaeps.supabase.co';
+  static const String supabaseAnonKey = 'sb_publishable_eKlXNyHHkk1PC064iBQqcw_fp3reCHm';
 }

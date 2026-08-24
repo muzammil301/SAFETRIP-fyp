@@ -32,6 +32,9 @@ async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
         username=payload.username,
         full_name=payload.full_name,
         hashed_password=get_password_hash(payload.password),
+        age=payload.age,
+        city=payload.city,
+        country=payload.country,
     )
     db.add(user)
     await db.commit()

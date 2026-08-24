@@ -21,7 +21,6 @@ CREATE TABLE IF NOT EXISTS users (
     age              INTEGER,
     city             VARCHAR(255),
     country          VARCHAR(255),
-    health_conditions JSONB    DEFAULT '[]',
     safety_score     FLOAT,
     role             user_role    NOT NULL DEFAULT 'user',
     is_active        BOOLEAN      NOT NULL DEFAULT TRUE,

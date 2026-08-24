@@ -353,22 +353,54 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         data: (user) {
           if (user == null) {
             return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_off_outlined,
-                      size: 56, color: AppColors.textHint),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'You are signed out',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => context.go('/home'),
-                    child: const Text('Go to Home'),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.person_off_outlined,
+                        size: 72, color: AppColors.textHint),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'You are signed out',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Sign in or create an account to save your profile, trips, bookmarks, and health data.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.5),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => context.go('/login'),
+                        child: const Text('Sign In'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.primary),
+                        ),
+                        onPressed: () => context.go('/login?tab=signup'),
+                        child: const Text('Create Account', style: TextStyle(color: AppColors.primary)),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextButton(
+                      onPressed: () => context.go('/home'),
+                      child: const Text('Browse home without signing in'),
+                    ),
+                  ],
+                ),
               ),
             );
           }

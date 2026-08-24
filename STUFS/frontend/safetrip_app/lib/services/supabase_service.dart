@@ -37,6 +37,7 @@ class SupabaseAuthService {
   Future<String> signUpWithEmail({
     required String email,
     required String password,
+    Map<String, dynamic>? data,
   }) async {
     if (!_initialized) throw Exception('Supabase not initialized');
 
@@ -44,6 +45,7 @@ class SupabaseAuthService {
       final response = await _client.auth.signUp(
         email: email,
         password: password,
+        data: data,
       );
       final accessToken = response.session?.accessToken;
       if (accessToken == null) {

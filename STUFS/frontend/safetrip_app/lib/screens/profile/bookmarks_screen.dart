@@ -35,8 +35,8 @@ class BookmarksScreen extends ConsumerWidget {
                           fontWeight: FontWeight.w500)),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: () => context.go('/explore'),
-                    child: const Text('Start Exploring'),
+                    onPressed: () => context.go('/home'),
+                    child: const Text('Browse home'),
                   ),
                 ],
               ),

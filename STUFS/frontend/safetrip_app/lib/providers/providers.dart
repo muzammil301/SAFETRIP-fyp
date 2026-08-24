@@ -66,17 +66,14 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
       await _api.saveToken(data['access_token']);
       state = AsyncValue.data(User.fromJson(data['user']));
     } catch (e, s) {
-      if (e.toString().contains('Supabase sign-in failed') ||
-          e.toString().contains('Supabase sign-up failed')) {
-        // Fallback to backend auth if Supabase auth is unavailable.
-        try {
-          final data = await _api.login(email: email, password: password);
-          await _api.saveToken(data['access_token']);
-          state = AsyncValue.data(User.fromJson(data['user']));
-          return;
-        } catch (_) {
-          // continue to surface original error
-        }
+      // Fallback to backend auth if Supabase auth is unavailable.
+      try {
+        final data = await _api.login(email: email, password: password);
+        await _api.saveToken(data['access_token']);
+        state = AsyncValue.data(User.fromJson(data['user']));
+        return;
+      } catch (_) {
+        // continue to surface original error
       }
       state = AsyncValue.error(e, s);
       rethrow;
@@ -84,33 +81,44 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
   }
 
   Future<void> register(String email, String username, String password,
-      {String? fullName}) async {
+      {String? fullName,
+      int? age,
+      String? city,
+      String? country}) async {
     _authEpoch++;
     state = const AsyncValue.loading();
     try {
       final supabaseToken = await _supabase.signUpWithEmail(
         email: email,
         password: password,
+        data: {
+          if (username.isNotEmpty) 'username': username,
+          if (fullName != null) 'full_name': fullName,
+          if (age != null) 'age': age.toString(),
+          if (city != null) 'city': city,
+          if (country != null) 'country': country,
+        },
       );
       final data = await _api.supabaseLogin(supabaseToken: supabaseToken);
       await _api.saveToken(data['access_token']);
       state = AsyncValue.data(User.fromJson(data['user']));
     } catch (e, s) {
-      if (e.toString().contains('Supabase sign-up failed')) {
-        // Fallback to backend auth if Supabase auth is unavailable.
-        try {
-          final data = await _api.register(
-            email: email,
-            username: username,
-            password: password,
-            fullName: fullName,
-          );
-          await _api.saveToken(data['access_token']);
-          state = AsyncValue.data(User.fromJson(data['user']));
-          return;
-        } catch (_) {
-          // continue to surface original error
-        }
+      // Fallback to backend auth if Supabase auth is unavailable.
+      try {
+        final data = await _api.register(
+          email: email,
+          username: username,
+          password: password,
+          fullName: fullName,
+          age: age,
+          city: city,
+          country: country,
+        );
+        await _api.saveToken(data['access_token']);
+        state = AsyncValue.data(User.fromJson(data['user']));
+        return;
+      } catch (_) {
+        // continue to surface original error
       }
       state = AsyncValue.error(e, s);
       rethrow;
@@ -223,6 +231,18 @@ class SafetyNotifier extends StateNotifier<AsyncValue<SafetyScoreResult?>> {
 final safetyProvider =
     StateNotifierProvider<SafetyNotifier, AsyncValue<SafetyScoreResult?>>(
   (ref) => SafetyNotifier(ref.watch(apiServiceProvider)),
+);
+
+final cityEnvironmentProvider = FutureProvider.family<CityEnvironmentSnapshot, String>(
+  (ref, city) async {
+    final normalized = city.trim();
+    if (normalized.isEmpty) {
+      throw StateError('City is empty');
+    }
+    return ref.watch(apiServiceProvider).getCityEnvironment(
+      cityName: normalized,
+    );
+  },
 );
 
 class NearbyAlternatesNotifier extends StateNotifier<AsyncValue<List<NearbyAlternateItem>?>> {

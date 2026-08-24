@@ -58,6 +58,7 @@ dependencies:
   connectivity_plus: ^6.0.3
   flutter_svg: ^2.0.10+1
   font_awesome_flutter: ^10.7.0
+  google_fonts: ^6.2.1
 
   # Icons
   cupertino_icons: ^1.0.8

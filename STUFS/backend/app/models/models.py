@@ -34,7 +34,6 @@ class User(Base):
     age = Column(Integer, nullable=True)
     city = Column(String(255), nullable=True)
     country = Column(String(255), nullable=True)
-    health_conditions = Column(JSON, default=list)
     safety_score = Column(Float, nullable=True)
     role = Column(Enum(UserRole), default=UserRole.user, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)

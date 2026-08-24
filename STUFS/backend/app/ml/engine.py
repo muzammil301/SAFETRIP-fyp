@@ -80,6 +80,7 @@ class SafeTripMLEngine:
         self._health_df = None
         self._owm_api_key: str = ""
         self._waqi_token: str = ""
+        self._geocode_cache: dict[str, tuple[float, float]] = {}
         self._loaded = False
 
     def load(self, owm_api_key: str = "", waqi_token: str = ""):
@@ -118,7 +119,7 @@ class SafeTripMLEngine:
 
     @property
     def all_diseases(self):
-        return self._all_diseases
+        return self._all_diseases or []
 
     @staticmethod
     def _normalize_city_key(value: str) -> str:
@@ -126,6 +127,8 @@ class SafeTripMLEngine:
         return re.sub(r"\s+", " ", key)
 
     def city_exists(self, city_name: str) -> bool:
+        if not self._loaded or self._clean_df is None:
+            return False
         key = self._normalize_city_key(city_name)
         matches = self._clean_df[
             self._clean_df["city_clean"].astype(str).map(self._normalize_city_key) == key
@@ -133,7 +136,7 @@ class SafeTripMLEngine:
         return not matches.empty
 
     def list_cities(self) -> list:
-        return list(self._city_list)
+        return list(self._city_list) if self._loaded else []
 
     def _find_city_row(self, city_name: str):
         key = self._normalize_city_key(city_name)
@@ -147,6 +150,37 @@ class SafeTripMLEngine:
     def get_city_coordinates(self, city_name: str) -> tuple[float, float]:
         row = self._find_city_row(city_name)
         return float(row["latitude"]), float(row["longitude"])
+
+    async def _geocode_city(self, city_name: str) -> tuple[float, float] | None:
+        """Resolve a city to coordinates using the Open-Meteo geocoding API."""
+        key = self._normalize_city_key(city_name)
+        if key in self._geocode_cache:
+            return self._geocode_cache[key]
+
+        params = {
+            "name": city_name,
+            "count": 1,
+            "language": "en",
+            "format": "json",
+        }
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
+                r.raise_for_status()
+            data = r.json()
+            results = data.get("results") or []
+            if not results:
+                return None
+            result = results[0]
+            lat = _safe_float(result.get("latitude"))
+            lon = _safe_float(result.get("longitude"))
+            if np is not None and (np.isnan(lat) or np.isnan(lon)):
+                return None
+            self._geocode_cache[key] = (float(lat), float(lon))
+            return self._geocode_cache[key]
+        except Exception as exc:
+            logger.warning(f"Geocoding failed for {city_name}: {exc}")
+            return None
 
     @staticmethod
     def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -362,6 +396,11 @@ class SafeTripMLEngine:
         row = self._find_city_row(city_name)
         lat, lon = float(row["latitude"]), float(row["longitude"])
 
+        geocoded = await self._geocode_city(city_name)
+        if geocoded is not None:
+            lat, lon = geocoded
+            logger.info(f"Using geocoded coordinates for {city_name}: {lat}, {lon}")
+
         # Default to CSV fallback
         aqi_source = "clean_data.csv (fallback)"
         aqi_data = {
@@ -483,12 +522,38 @@ class SafeTripMLEngine:
 
     # ─── Main inference ───────────────────────────────────────────────────────
 
+    async def get_live_city_snapshot(self, city_name: str) -> dict:
+        if not self._loaded:
+            raise RuntimeError("ML engine not loaded")
+
+        city_data = await self._get_city_env_data(city_name)
+        weather = await self._get_weather(city_data["lat"], city_data["lon"])
+
+        return {
+            "city": city_name.title(),
+            "weather": {
+                "temp":       weather["temp"],
+                "feels_like": weather["feels_like"],
+                "humidity":   weather["humidity"],
+                "wind_speed": weather["wind_speed"],
+                "uvi":        weather["uvi"],
+                "clouds":     weather["clouds"],
+                "rain":       weather["rain"],
+            },
+            "aqi": city_data["aqi"],
+            "crime_index": city_data["crime"],
+            "aqi_source": city_data["aqi_source"],
+            "destination_latitude": city_data["lat"],
+            "destination_longitude": city_data["lon"],
+        }
+
     async def predict(self, city_name: str, diseases: list) -> dict:
         if not self._loaded:
             raise RuntimeError("ML engine not loaded")
 
-        city_data   = await self._get_city_env_data(city_name)
-        weather     = await self._get_weather(city_data["lat"], city_data["lon"])
+        snapshot = await self.get_live_city_snapshot(city_name)
+        city_data = await self._get_city_env_data(city_name)
+        weather = await self._get_weather(city_data["lat"], city_data["lon"])
         base_score, health_penalty, score, risks = self._score_city(city_data, weather, diseases)
 
         return {

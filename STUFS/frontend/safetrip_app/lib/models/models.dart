@@ -13,7 +13,6 @@ class User {
   final int? age;
   final String? city;
   final String? country;
-  final List<String> healthConditions;
   final double? safetyScore;
   final bool isVerified;
   final DateTime createdAt;
@@ -28,7 +27,6 @@ class User {
     this.age,
     this.city,
     this.country,
-    this.healthConditions = const [],
     this.safetyScore,
     required this.isVerified,
     required this.createdAt,
@@ -44,7 +42,6 @@ class User {
     age:              j['age'] as int?,
     city:             j['city'],
     country:          j['country'],
-    healthConditions: List<String>.from(j['health_conditions'] ?? []),
     safetyScore:      (j['safety_score'] as num?)?.toDouble(),
     isVerified:       j['is_verified'] ?? false,
     createdAt:        DateTime.parse(j['created_at']),
@@ -226,6 +223,36 @@ class WeatherData {
     uvi:        (j['uvi'] as num).toDouble(),
     clouds:     (j['clouds'] as num?)?.toDouble(),
     rain:       (j['rain'] as num?)?.toDouble(),
+  );
+}
+
+class CityEnvironmentSnapshot {
+  final String city;
+  final WeatherData weather;
+  final double aqi;
+  final double crimeIndex;
+  final String aqiSource;
+  final double? destinationLatitude;
+  final double? destinationLongitude;
+
+  const CityEnvironmentSnapshot({
+    required this.city,
+    required this.weather,
+    required this.aqi,
+    required this.crimeIndex,
+    required this.aqiSource,
+    this.destinationLatitude,
+    this.destinationLongitude,
+  });
+
+  factory CityEnvironmentSnapshot.fromJson(Map<String, dynamic> j) => CityEnvironmentSnapshot(
+    city: j['city'],
+    weather: WeatherData.fromJson(j['weather']),
+    aqi: (j['aqi'] as num).toDouble(),
+    crimeIndex: (j['crime_index'] as num).toDouble(),
+    aqiSource: j['aqi_source'],
+    destinationLatitude: (j['destination_latitude'] as num?)?.toDouble(),
+    destinationLongitude: (j['destination_longitude'] as num?)?.toDouble(),
   );
 }
 

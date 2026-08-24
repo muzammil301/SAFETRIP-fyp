@@ -74,10 +74,16 @@ class ApiService {
     required String username,
     required String password,
     String? fullName,
+    int? age,
+    String? city,
+    String? country,
   }) async {
     final r = await _dio.post('/auth/register', data: {
       'email': email, 'username': username,
       'password': password, 'full_name': fullName,
+      if (age != null) 'age': age,
+      if (city != null) 'city': city,
+      if (country != null) 'country': country,
     });
     return r.data;
   }
@@ -256,6 +262,15 @@ class ApiService {
     final r = await _dio.get('/safety/cities',
         queryParameters: q != null ? {'q': q} : <String, dynamic>{});
     return List<String>.from(r.data);
+  }
+
+  Future<CityEnvironmentSnapshot> getCityEnvironment({
+    required String cityName,
+  }) async {
+    final r = await _dio.post('/safety/live', data: {
+      'city_name': cityName,
+    });
+    return CityEnvironmentSnapshot.fromJson(r.data);
   }
 
   Future<SafetyScoreResult> getSafetyScore({
